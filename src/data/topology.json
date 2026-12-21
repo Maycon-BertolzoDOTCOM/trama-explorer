@@ -1,0 +1,195 @@
+{
+  "edges": [
+    {
+      "control": "Mesmo UID; nada isola o agente",
+      "crosses": "Syscalls, arquivos, rede",
+      "from": "Z0",
+      "gap": "O agente herda o ambiente do operador; isolamento real exige sandbox explícito.",
+      "id": "F1",
+      "note": "",
+      "to": "Z1"
+    },
+    {
+      "control": "Sem validação de schema por padrão; mcp_proxy é opcional",
+      "crosses": "Argumentos e resultados de ferramentas",
+      "from": "Z1",
+      "gap": "O proxy só protege se estiver no caminho",
+      "id": "F2",
+      "note": "",
+      "to": "Z2"
+    },
+    {
+      "control": "Nenhuma marca de proveniência nos servidores MCP",
+      "crosses": "Texto externo, HTML, saída de modelo",
+      "from": "Z2",
+      "gap": "egress_gate existe só no proxy",
+      "id": "F3",
+      "note": "",
+      "to": "Z4"
+    },
+    {
+      "control": "jail_profiles quando o servidor roda via cage",
+      "crosses": "Leitura/escrita de arquivos e DBs",
+      "from": "Z2",
+      "gap": "Fora do cage, o servidor tem o UID do operador",
+      "id": "F4",
+      "note": "",
+      "to": "Z6"
+    },
+    {
+      "control": "Tenant middleware, rate limit, admin key",
+      "crosses": "HTTP de clientes",
+      "from": "Z3",
+      "gap": "A cobertura de autenticação é parcial e precisa ser revisada por endpoint.",
+      "id": "F5",
+      "note": "",
+      "to": "EXT_REDE"
+    },
+    {
+      "control": "API keys em env; adapters por provedor",
+      "crosses": "Prompts e respostas",
+      "from": "Z3",
+      "gap": "Egress não é restrito por padrão",
+      "id": "F6",
+      "note": "",
+      "to": "Z4"
+    },
+    {
+      "control": "ai-jail (bwrap+Landlock+seccomp), rlimits, perfil por agente; KVM para malware",
+      "crosses": "Syscalls do código não confiável",
+      "from": "Z5",
+      "gap": "Containers compartilham o kernel; docker group = root; fallback para subprocesso puro se ai-jail faltar",
+      "id": "F7",
+      "note": "",
+      "to": "Z0"
+    },
+    {
+      "control": "Cowrie em container, rede própria",
+      "crosses": "Comandos, uploads, payloads",
+      "from": "Z4",
+      "gap": "NÃO VERIFICADO o isolamento de rede do container no compose real",
+      "id": "F8",
+      "note": "",
+      "to": "EXT_HONEYPOT"
+    },
+    {
+      "control": "Permissões de arquivo + WORM",
+      "crosses": "Escritas em DB/WORM/arquivos",
+      "from": "EXT_PROCESSOS",
+      "gap": "Permissões de arquivo e retenção exigem revisão contínua.",
+      "id": "F9",
+      "note": "",
+      "to": "Z6"
+    },
+    {
+      "control": "Jail opcional, aprovação em ferramentas de risco",
+      "crosses": "Código ou comandos gerados",
+      "from": "EXT_SA_DA_DO_MODELO",
+      "gap": "Não há barreira por padrão entre gerar e executar",
+      "id": "F10",
+      "note": "",
+      "to": "EXT_EXECU_O"
+    },
+    {
+      "control": "Permissões de arquivo",
+      "crosses": ".env, k8s secrets, DBs",
+      "from": "EXT_OPERADOR",
+      "gap": "Segredo versionado em .env.example",
+      "id": "F11",
+      "note": "",
+      "to": "EXT_SEGREDOS"
+    }
+  ],
+  "public_sanitized": true,
+  "source": {
+    "path": "docs/seguranca/TRUST_BOUNDARIES.md",
+    "sha256": "d1ebac3754553ce2de6f4ed662ac48d686b4634ba548d4aecf7989ea77d1a088"
+  },
+  "version": "0.1.0",
+  "zones": [
+    {
+      "description": "Máquina física, uid 1000, grupos sudo/docker",
+      "id": "Z0",
+      "label": "Host/operador",
+      "trust": "Total (é a raiz)"
+    },
+    {
+      "description": "Processo OpenCode e seu contexto",
+      "id": "Z1",
+      "label": "Agente LLM",
+      "trust": "Semi-confiável: o contexto pode ser manipulado"
+    },
+    {
+      "description": "Processos/containers que expõem ferramentas",
+      "id": "Z2",
+      "label": "Servidores MCP",
+      "trust": "Confiável por capacidade declarada, não por natureza"
+    },
+    {
+      "description": "FastAPI, workers, systemd",
+      "id": "Z3",
+      "label": "Gateway e serviços",
+      "trust": "Código confiável, mas exposto à rede"
+    },
+    {
+      "description": "Web, documentos, DBs, saída de modelo, retorno de ferramenta",
+      "id": "Z4",
+      "label": "Conteúdo externo",
+      "trust": "Não confiável"
+    },
+    {
+      "description": "Código gerado ou amostras maliciosas",
+      "id": "Z5",
+      "label": "Sandbox",
+      "trust": "Não confiável por definição"
+    },
+    {
+      "description": "SQLite, WORM, data/, memory/",
+      "id": "Z6",
+      "label": "Persistência",
+      "trust": "Confiável se a permissão for correta"
+    },
+    {
+      "description": "fronteira externa citada no documento",
+      "id": "EXT_EXECU_O",
+      "label": "execução",
+      "trust": "externo"
+    },
+    {
+      "description": "fronteira externa citada no documento",
+      "id": "EXT_HONEYPOT",
+      "label": "honeypot",
+      "trust": "externo"
+    },
+    {
+      "description": "fronteira externa citada no documento",
+      "id": "EXT_OPERADOR",
+      "label": "Operador",
+      "trust": "externo"
+    },
+    {
+      "description": "fronteira externa citada no documento",
+      "id": "EXT_PROCESSOS",
+      "label": "Processos",
+      "trust": "externo"
+    },
+    {
+      "description": "fronteira externa citada no documento",
+      "id": "EXT_REDE",
+      "label": "rede",
+      "trust": "externo"
+    },
+    {
+      "description": "fronteira externa citada no documento",
+      "id": "EXT_SA_DA_DO_MODELO",
+      "label": "Saída do modelo",
+      "trust": "externo"
+    },
+    {
+      "description": "fronteira externa citada no documento",
+      "id": "EXT_SEGREDOS",
+      "label": "segredos",
+      "trust": "externo"
+    }
+  ]
+}

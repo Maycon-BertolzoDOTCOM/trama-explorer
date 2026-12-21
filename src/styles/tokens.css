@@ -1,0 +1,111 @@
+:root {
+  color-scheme: dark;
+
+  /* ── seed: marca ─────────────────────────────────────────────── */
+  --seed-accent: #7aa0f5;
+  --seed-ok: #2ec780;
+  --seed-warn: #f2ac0a;
+  --seed-err: #e2626b;
+  --seed-hitl: #58a6ff;
+
+  /* ── map: semântica ──────────────────────────────────────────── */
+  --surface-canvas: #0b1020;
+  --surface-panel: #0f1628;
+  --surface-raised: #131c33;
+  --surface-glow: #101a30;
+  --surface-code: #080d18;
+  --text-strong: #e6edf3;
+  --text-soft: #9fb3db;
+  --text-muted: #7d92bd;
+  --border-strong: #1e3050;
+  --border-soft: #16233c;
+
+  /* ── alias: uso nos componentes ──────────────────────────────── */
+  --bg: var(--surface-canvas);
+  --panel: var(--surface-panel);
+  --panel-2: var(--surface-raised);
+  --ink: var(--text-strong);
+  --ink-soft: var(--text-soft);
+  --muted: var(--text-muted);
+  --line: var(--border-strong);
+  --line-soft: var(--border-soft);
+  --canvas-glow: var(--surface-glow);
+  --code-bg: var(--surface-code);
+
+  --accent: var(--seed-accent);
+  --ok: var(--seed-ok);
+  --warn: var(--seed-warn);
+  --err: var(--seed-err);
+  --hitl: var(--seed-hitl);
+
+  --mono: "Noto Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 10px;
+}
+
+/* Só o map e o seed mudam no tema claro; os aliases continuam valendo. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --seed-accent: #2f5fd0;
+  --seed-ok: #1a8f5b;
+  --seed-warn: #a86b00;
+  --seed-err: #c23a44;
+  --seed-hitl: #1f6fd0;
+
+  --surface-canvas: #f6f8fc;
+  --surface-panel: #ffffff;
+  --surface-raised: #eef2f9;
+  --surface-glow: #e8eefb;
+  --surface-code: #f1f5fb;
+  --text-strong: #0d1b2e;
+  --text-soft: #33465f;
+  --text-muted: #5b6f8c;
+  --border-strong: #d3ddeb;
+  --border-soft: #e4eaf3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
